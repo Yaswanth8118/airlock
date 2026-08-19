@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Activate Airlock Pro</title>
+    <meta name="robots" content="noindex" />
+    <style>
+      :root {
+        --paper: #f6f3ee; --card: #fbfaf6; --field: #ffffff; --ink: #0b0b0c; --grey: #7c7770;
+        --line: #ddd5c8; --red: #c8102e; --ok: #15803d; --okbg: #eef5ee; --okline: #bcd6bf;
+        --sans: ui-sans-serif, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+        --mono: ui-monospace, "SF Mono", Menlo, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --paper: #0e0e0f; --card: #161616; --field: #1b1b1c; --ink: #f4f1ea; --grey: #9a948b;
+          --line: #2a2a2b; --okbg: #14241a; --okline: #2f5a3c;
+        }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; min-height: 100vh; background: var(--paper); color: var(--ink);
+        font: 15px/1.6 var(--sans); -webkit-font-smoothing: antialiased;
+        display: flex; align-items: center; justify-content: center; padding: 32px 20px; }
+      .wrap { width: 100%; max-width: 480px; }
+      .mark { font-family: Georgia, "Times New Roman", serif; font-style: italic; font-weight: 600;
+        font-size: 30px; letter-spacing: -0.01em; line-height: 1; }
+      .mark .dot { font-style: normal; color: var(--red); }
+      h1 { font-size: 22px; letter-spacing: -0.01em; margin: 22px 0 6px; }
+      .lede { color: var(--grey); margin: 0 0 24px; }
+      label { display: block; font-weight: 600; font-size: 13px; margin: 0 0 8px; }
+      input { width: 100%; border: 1px solid var(--line); border-radius: 12px; background: var(--field);
+        color: var(--ink); padding: 13px 15px; font: 14px/1.4 var(--mono); }
+      input:focus { outline: none; border-color: #b9c7bb; box-shadow: 0 0 0 3px rgba(21,128,61,0.14); }
+      button { width: 100%; margin-top: 14px; border: none; background: var(--ink); color: var(--paper);
+        border-radius: 11px; padding: 13px; font: 600 14px var(--sans); cursor: pointer;
+        transition: transform 0.12s ease, opacity 0.2s ease; }
+      button:hover:not(:disabled) { transform: translateY(-1px); }
+      button:disabled { opacity: 0.5; cursor: default; }
+      .msg { margin-top: 14px; font-size: 13px; min-height: 18px; }
+      .msg.err { color: var(--red); }
+      .result { margin-top: 22px; border: 1px solid var(--okline); background: var(--okbg);
+        border-radius: 14px; padding: 18px; display: none; }
+      .result.show { display: block; }
+      .result h2 { font-size: 15px; margin: 0 0 4px; }
+      .result p { color: var(--grey); font-size: 13px; margin: 0 0 12px; }
+      .token { font-family: var(--mono); font-size: 12px; line-height: 1.5; word-break: break-all;
+        background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 12px;
+        color: var(--ink); }
+      .copy { margin-top: 12px; background: var(--ok); }
+      .copy.done { background: var(--ink); }
+      .oneclick { margin: 0 0 4px; background: var(--ok); }
+      .oneclick[hidden] { display: none; }
+      .oneclick:disabled { opacity: 0.6; }
+      .activated { color: var(--ok); font-weight: 600; font-size: 14px; margin: 0; }
+      .activated[hidden] { display: none; }
+      .manual[hidden] { display: none; }
+      .manual-lede { margin-top: 6px; }
+      .or { color: var(--grey); font-size: 12px; text-align: center; margin: 14px 0 10px;
+        text-transform: uppercase; letter-spacing: 0.08em; }
+      .or[hidden] { display: none; }
+      ol { color: var(--grey); font-size: 13px; padding-left: 20px; margin: 16px 0 0; }
+      ol li { margin-bottom: 4px; }
+      .foot { margin-top: 28px; color: var(--grey); font-size: 12px; }
+      .foot a { color: var(--ink); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="mark">airlock<span class="dot">.</span></div>
+      <h1 id="h1">Activate Pro</h1>
+      <p class="lede" id="lede">Paste the license key from your Gumroad receipt. We turn it into a signed key your
+        extension verifies on your own device, with no further calls home. One device at a time.</p>
+
+      <!-- ACTIVATE -->
+      <div id="activate-view">
+        <label for="key">Gumroad license key</label>
+        <input id="key" autocomplete="off" spellcheck="false"
+          placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" />
+        <button id="go">Get my key</button>
+        <p class="msg" id="msg"></p>
+
+        <div class="result" id="result">
+          <h2>You are Pro.</h2>
+
+          <!-- one-click: shown only when the Airlock extension is detected on this page -->
+          <button class="oneclick" id="oneclick" hidden>Activate in Airlock</button>
+          <p class="activated" id="activated" hidden>Activated. Pro is on. Open the Airlock popup to see it.</p>
+          <p class="or" id="or" hidden>or activate manually</p>
+
+          <!-- manual fallback: copy the key into the popup -->
+          <div class="manual" id="manual">
+            <p class="manual-lede">Copy this key and paste it into the extension popup, under "Activate Pro".</p>
+            <div class="token" id="token"></div>
+            <button class="copy" id="copy">Copy key</button>
+            <ol>
+              <li>Open the Airlock extension popup.</li>
+              <li>Click "Activate Pro" and paste this key.</li>
+              <li>Names, orgs and places start locking automatically.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+
+      <!-- RELEASE (opened from the popup's Remove, or via ?release) -->
+      <div id="release-view" hidden>
+        <p class="lede" id="release-status">Releasing this device's seat…</p>
+        <div id="release-manual" hidden>
+          <label for="rkey">Gumroad license key</label>
+          <input id="rkey" autocomplete="off" spellcheck="false"
+            placeholder="XXXXXXXX-XXXXXXXX-XXXXXXXX-XXXXXXXX" />
+          <button id="rgo">Release seat</button>
+          <p class="msg" id="rmsg"></p>
+        </div>
+      </div>
+
+      <p class="foot">Lost your key? It is on your Gumroad receipt email. Trouble?
+        <a href="mailto:asrith@made-by-ac.com?subject=Airlock%20Pro%20activation">Email our studio</a>.</p>
+    </div>
+
+    <script>
+      const $ = (id) => document.getElementById(id)
+      const h1El = $('h1'), ledeEl = $('lede')
+      const activateView = $('activate-view'), releaseView = $('release-view')
+      const keyEl = $('key'), goEl = $('go'), msgEl = $('msg')
+      const resultEl = $('result'), tokenEl = $('token'), copyEl = $('copy')
+      const oneClickEl = $('oneclick'), activatedEl = $('activated'), orEl = $('or'), manualEl = $('manual')
+      const releaseStatusEl = $('release-status'), releaseManualEl = $('release-manual')
+      const rkeyEl = $('rkey'), rgoEl = $('rgo'), rmsgEl = $('rmsg')
+
+      const releaseMode = new URLSearchParams(location.search).has('release')
+
+      // Bridge state: the extension's content script announces itself and shares
+      // this device's id; activation/release send it to the server.
+      let extPresent = false
+      let deviceId = ''
+      let bridgeToken = '' // token the extension currently holds (for release)
+      let currentToken = '' // token just minted (for activation)
+
+      window.addEventListener('message', (e) => {
+        if (e.source !== window) return
+        const d = e.data
+        if (!d || typeof d !== 'object') return
+        if (d.__airlock === 'present') {
+          extPresent = true
+          deviceId = d.deviceId || ''
+          if (releaseMode) window.postMessage({ __airlock: 'get-state' }, location.origin)
+          else if (currentToken) revealOneClick()
+        } else if (d.__airlock === 'state') {
+          deviceId = d.deviceId || deviceId
+          bridgeToken = d.token || ''
+          if (releaseMode) runRelease()
+        } else if (d.__airlock === 'activated') {
+          if (d.ok) {
+            oneClickEl.hidden = true; orEl.hidden = true; manualEl.hidden = true
+            activatedEl.hidden = false
+          } else {
+            oneClickEl.disabled = false; oneClickEl.textContent = 'Activate in Airlock'
+            msgEl.textContent = 'The extension could not verify that key. Use the manual steps below.'
+            msgEl.className = 'msg err'
+          }
+        }
+      })
+
+      // ---------- ACTIVATE ----------
+      function revealOneClick() { oneClickEl.hidden = false; orEl.hidden = false }
+
+      oneClickEl.addEventListener('click', () => {
+        if (!currentToken) return
+        oneClickEl.disabled = true
+        oneClickEl.textContent = 'Activating…'
+        window.postMessage({ __airlock: 'activate', token: currentToken }, location.origin)
+      })
+
+      async function activate() {
+        const licenseKey = keyEl.value.trim()
+        if (!licenseKey) { msgEl.textContent = 'Paste your license key first.'; msgEl.className = 'msg err'; return }
+        goEl.disabled = true
+        msgEl.className = 'msg'
+        msgEl.textContent = 'Checking your purchase…'
+        try {
+          const r = await fetch('/api/activate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ licenseKey, deviceId }),
+          })
+          const data = await r.json()
+          if (!r.ok) {
+            msgEl.className = 'msg err'
+            if (r.status === 409) {
+              msgEl.innerHTML = (data.error || 'Active on another device.') +
+                ' <a href="#" id="relink">Release that seat with your key</a>'
+              $('relink').addEventListener('click', (ev) => {
+                ev.preventDefault(); enterReleaseMode(licenseKey)
+              })
+            } else {
+              msgEl.textContent = data.error || 'Something went wrong. Try again.'
+            }
+            goEl.disabled = false
+            return
+          }
+          msgEl.textContent = ''
+          currentToken = data.token
+          tokenEl.textContent = data.token
+          resultEl.classList.add('show')
+          if (extPresent) revealOneClick()
+          goEl.disabled = false
+        } catch (_e) {
+          msgEl.textContent = 'Could not reach the server. Try again in a moment.'
+          msgEl.className = 'msg err'
+          goEl.disabled = false
+        }
+      }
+
+      goEl.addEventListener('click', activate)
+      keyEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') activate() })
+      copyEl.addEventListener('click', async () => {
+        await navigator.clipboard.writeText(tokenEl.textContent)
+        copyEl.textContent = 'Copied ✓'; copyEl.classList.add('done')
+        setTimeout(() => { copyEl.textContent = 'Copy key'; copyEl.classList.remove('done') }, 1400)
+      })
+
+      // ---------- RELEASE ----------
+      function enterReleaseMode(prefillKey) {
+        h1El.textContent = 'Release your seat'
+        ledeEl.hidden = true
+        activateView.hidden = true
+        releaseView.hidden = false
+        if (prefillKey) {
+          // 409 recovery: the seat is held by ANOTHER device, so release by key.
+          showReleaseManual('Release the seat your license is using elsewhere, then come back and activate.')
+          rkeyEl.value = prefillKey
+          return
+        }
+        // Popup "Remove": auto-release this device's own token if the extension answers.
+        if (extPresent) window.postMessage({ __airlock: 'get-state' }, location.origin)
+        else setTimeout(() => { if (!bridgeToken) showReleaseManual('Enter your license key to release the seat.') }, 1000)
+      }
+
+      function setReleaseStatus(t) { releaseStatusEl.hidden = false; releaseStatusEl.textContent = t }
+      function showReleaseManual(t) { setReleaseStatus(t); releaseManualEl.hidden = false }
+
+      async function runRelease() {
+        if (!bridgeToken) { showReleaseManual('No active license on this device. Enter your license key to release its seat.'); return }
+        setReleaseStatus('Releasing your seat…')
+        try {
+          const r = await fetch('/api/release', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ token: bridgeToken }),
+          })
+          const data = await r.json()
+          if (!r.ok) { showReleaseManual(data.error || 'Could not release automatically. Enter your key to release.'); return }
+          window.postMessage({ __airlock: 'clear' }, location.origin) // drop the local token
+          setReleaseStatus('Seat released. You can now activate Airlock Pro on another device.')
+        } catch (_e) {
+          showReleaseManual('Could not reach the server. Enter your key to release.')
+        }
+      }
+
+      async function releaseByKey() {
+        const licenseKey = rkeyEl.value.trim()
+        if (!licenseKey) { rmsgEl.textContent = 'Enter your license key.'; rmsgEl.className = 'msg err'; return }
+        rgoEl.disabled = true; rmsgEl.className = 'msg'; rmsgEl.textContent = 'Releasing…'
+        try {
+          const r = await fetch('/api/release', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ licenseKey }),
+          })
+          const data = await r.json()
+          if (!r.ok) { rmsgEl.textContent = data.error || 'Could not release.'; rmsgEl.className = 'msg err'; rgoEl.disabled = false; return }
+          if (extPresent) window.postMessage({ __airlock: 'clear' }, location.origin)
+          rmsgEl.textContent = ''
+          setReleaseStatus('Seat released. You can now activate Airlock Pro on another device.')
+          releaseManualEl.hidden = true
+        } catch (_e) {
+          rmsgEl.textContent = 'Could not reach the server. Try again.'; rmsgEl.className = 'msg err'; rgoEl.disabled = false
+        }
+      }
+      rgoEl.addEventListener('click', releaseByKey)
+      rkeyEl.addEventListener('keydown', (e) => { if (e.key === 'Enter') releaseByKey() })
+
+      // If the page opened in release mode (popup Remove), switch to it. The bridge
+      // 'present' message then triggers the auto-release; if no extension answers
+      // within a moment, we fall back to manual release by key.
+      if (releaseMode) {
+        enterReleaseMode('')
+        setTimeout(() => { if (!extPresent && !bridgeToken) showReleaseManual('Enter your license key to release the seat.') }, 1200)
+      }
+    </script>
+  </body>
+</html>
